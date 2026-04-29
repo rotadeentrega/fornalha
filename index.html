@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fornalha - Controle de Entregas</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    background: #f5f7fa;
+    padding: 20px;
+}
+
+.dashboard {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.header {
+    background: #2c3e50;
+    color: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+}
+
+.header h1 {
+    font-size: 28px;
+    margin-bottom: 5px;
+}
+
+.header p {
+    opacity: 0.8;
+    font-size: 13px;
+}
+
+.horario-info {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.refeicao-atual {
+    margin-top: 10px;
+    padding: 8px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    font-size: 14px;
+    display: inline-block;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: white;
+    flex: 1;
+    min-width: 90px;
+}
+
+.btn-primary { background: #27ae60; }
+.btn-primary:hover { background: #229954; }
+
+.btn-danger { background: #e74c3c; }
+.btn-danger:hover { background: #c0392b; }
+
+.btn-pause { background: #f39c12; }
+.btn-pause:hover { background: #e67e22; }
+
+.btn-info { background: #3498db; }
+.btn-info:hover { background: #2980b9; }
+
+.btn-order { background: #9b59b6; }
+.btn-order:hover { background: #8e44ad; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    background: white;
+    padding: 12px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #7f8c8d;
+    margin-top: 4px;
+    text-transform: uppercase;
+}
+
+.entrega-card {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border-left: 3px solid;
+    position: relative;
+}
+
+.card-pendente { border-left-color: #f39c12; }
+.card-carregado { border-left-color: #3498db; }
+.card-entregue { border-left-color: #27ae60; }
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.status {
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.status-pendente { background: #f39c12; color: white; }
+.status-carregado { background: #3498db; color: white; }
+.status-entregue { background: #27ae60; color: white; }
+
+.fixed-badge {
+    background: #9b59b6;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 9px;
+}
+
+.refeicao-badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.refeicao-cafe { background: #e67e22; color: white; }
+.refeicao-almoco { background: #2ecc71; color: white; }
+.refeicao-jantar { background: #3498db; color: white; }
+
+.nome {
+    font-size: 16px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin: 8px 0;
+    padding: 6px;
+    background: #f8f9fa;
+    border-radius: 6px;
+}
+
+.endereco {
+    font-size: 12px;
+    color: #7f8c8d;
+    padding: 6px;
+    background: #fff8f0;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.endereco-texto {
+    flex: 1;
+    word-break: break-word;
+}
+
+.edit-endereco-btn, .delete-btn {
+    padding: 4px 8px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.edit-endereco-btn {
+    background: #3498db;
+    color: white;
+}
+
+.delete-btn {
+    background: #e74c3c;
+    color: white;
+}
+
+.edit-endereco-btn:hover, .delete-btn:hover {
+    opacity: 0.8;
+}
+
+.endereco-edit {
+    display: none;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.endereco-edit input {
+    flex: 1;
+    padding: 6px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.endereco-edit button {
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.save-endereco {
+    background: #27ae60;
+    color: white;
+}
+
+.cancel-endereco {
+    background: #95a5a6;
+    color: white;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.qtd-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+}
+
+.qtd-input {
+    width: 70px;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.qtd-input:disabled {
+    background: #f5f5f5;
+}
+
+.obs {
+    background: #fff8e0;
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #856404;
+    margin: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.obs-edit {
+    display: none;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.obs-edit input {
+    flex: 1;
+    padding: 5px;
+    border: 1px solid #f39c12;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.edit-obs-btn {
+    background: #f39c12;
+    color: white;
+    border: none;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.hora {
+    background: #e8f4f8;
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #0c5460;
+    margin: 10px 0;
+}
+
+.btn-entregar {
+    width: 100%;
+    padding: 8px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.btn-entregar:hover:not(:disabled) {
+    background: #229954;
+}
+
+.btn-entregar:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+}
+
+.pause-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #f39c12;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 9px;
+    font-weight: bold;
+}
+
+.order-controls {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.order-btn {
+    background: #ecf0f1;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 10px;
+}
+
+.order-btn:hover {
+    background: #bdc3c7;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    width: 90%;
+    max-width: 400px;
+}
+
+.modal-content h3 {
+    margin-bottom: 15px;
+    color: #2c3e50;
+}
+
+.modal-content input, .modal-content select {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-save {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-cancel {
+    background: #95a5a6;
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 10px;
+    color: #7f8c8d;
+}
+
+.empty-state button {
+    margin-top: 15px;
+    padding: 8px 16px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+@media (max-width: 500px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .action-buttons {
+        gap: 6px;
+    }
+    
+    .btn {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+    
+    .horario-info {
+        position: static;
+        margin-top: 10px;
+        display: inline-block;
+    }
+    
+    .refeicao-atual {
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+    
+    <div class="header">
+        <div class="horario-info" id="horarioInfo"></div>
+        <h1>👨‍🍳 FORNALHA</h1>
+        <p>Controle de Entregas</p>
+        <div class="refeicao-atual" id="refeicaoAtualInfo"></div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn btn-primary" onclick="iniciarRota()">🚀 Iniciar</button>
+        <button class="btn btn-pause" onclick="pausarRota()">⏸️ Pausar</button>
+        <button class="btn btn-danger" onclick="finalizarRota()">🏁 Finalizar</button>
+        <button class="btn btn-info" onclick="abrirModal()">➕ Nova</button>
+        <button class="btn btn-order" onclick="ativarModoOrdenacao()">🔄 Ordenar</button>
+    </div>
+
+    <div class="stats-grid" id="stats"></div>
+    <div id="lista"></div>
+
+</div>
+
+<!-- Modal Nova Entrega -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <h3>➕ Nova Entrega</h3>
+        <input type="text" id="mLocal" placeholder="Cliente / Local" required>
+        <input type="text" id="mEndereco" placeholder="Endereço completo" required>
+        <input type="number" id="mQtd" placeholder="Quantidade" required>
+        <input type="text" id="mObs" placeholder="Observações">
+        <select id="mFixar">
+            <option value="true">⭐ Fixar</option>
+            <option value="false">📋 Temporária</option>
+        </select>
+        <div class="modal-buttons">
+            <button class="btn-save" onclick="salvarNovaEntrega()">Salvar</button>
+            <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Estado
+let rotaIniciada = false;
+let rotaPausada = false;
+let modoOrdenacao = false;
+let entregas = [];
+
+// Função para determinar a refeição baseado no horário
+// Horários:
+// Café da Manhã: 05:00 até 09:59
+// Almoço: 10:00 até 15:59
+// Jantar: 16:00 até 23:59
+function getRefeicaoPorHorario() {
+    const agora = new Date();
+    const hora = agora.getHours();
+    
+    // Café da manhã: 05:00 até 09:59
+    if (hora >= 5 && hora < 10) {
+        return 'cafe';
+    }
+    // Almoço: 10:00 até 15:59
+    else if (hora >= 10 && hora < 16) {
+        return 'almoco';
+    }
+    // Jantar: 16:00 até 23:59
+    else {
+        return 'jantar';
+    }
+}
+
+function getRefeicaoNome(refeicao) {
+    switch(refeicao) {
+        case 'cafe': return 'Café da Manhã';
+        case 'almoco': return 'Almoço';
+        case 'jantar': return 'Jantar';
+        default: return 'Almoço';
+    }
+}
+
+function getRefeicaoIcon(refeicao) {
+    switch(refeicao) {
+        case 'cafe': return '☕';
+        case 'almoco': return '🍽️';
+        case 'jantar': return '🌙';
+        default: return '🍽️';
+    }
+}
+
+function getRefeicaoClass(refeicao) {
+    switch(refeicao) {
+        case 'cafe': return 'refeicao-cafe';
+        case 'almoco': return 'refeicao-almoco';
+        case 'jantar': return 'refeicao-jantar';
+        default: return 'refeicao-almoco';
+    }
+}
+
+// Atualizar horário e refeição atual na tela
+function atualizarHorarioInfo() {
+    const agora = new Date();
+    const hora = agora.getHours();
+    const minutos = agora.getMinutes();
+    const horaFormatada = `${hora.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}`;
+    
+    const refeicaoAtual = getRefeicaoPorHorario();
+    const refeicaoNome = getRefeicaoNome(refeicaoAtual);
+    const refeicaoIcon = getRefeicaoIcon(refeicaoAtual);
+    
+    document.getElementById('horarioInfo').innerHTML = `🕒 ${horaFormatada}`;
+    document.getElementById('refeicaoAtualInfo').innerHTML = `${refeicaoIcon} Refeição atual: ${refeicaoNome}`;
+    
+    return refeicaoAtual;
+}
+
+// Aplicar refeição automática para TODAS as entregas
+function aplicarRefeicaoAutomatica() {
+    const refeicaoAtual = getRefeicaoPorHorario();
+    const refeicaoNome = getRefeicaoNome(refeicaoAtual);
+    
+    if (entregas.length === 0) return;
+    
+    entregas.forEach(e => {
+        e.refeicao = refeicaoAtual;
+    });
+    
+    salvarDados();
+    atualizarUI();
+    
+    console.log(`🔄 Refeição automática aplicada: ${refeicaoNome}`);
+}
+
+// Resetar app
+function resetarApp() {
+    const enderecosSalvos = JSON.parse(localStorage.getItem('enderecosFixas') || '{}');
+    const refeicaoAtual = getRefeicaoPorHorario();
+    
+    const FIXAS_PADRAO = [
+        { id: 1, local: "Rua Aço Norte", endereco: "Rua Aço Norte, 501", obs: "" },
+        { id: 2, local: "Rua Anhanguera", endereco: "Rua Anhanguera, 396", obs: "" },
+        { id: 3, local: "HS", endereco: "R. José Fortunato Rodrigues, 653", obs: "5 garrafas de suco | 250 talheres" },
+        { id: 4, local: "Turquesa", endereco: "Rua Turquesa, Ouro Branco MG", obs: "Restrição: Marcus, Giovani, Otávio" },
+        { id: 5, local: "Rua Antônio Servulo Torres", endereco: "Rua Antônio Servulo Torres, 53", obs: "01 suco" },
+        { id: 6, local: "Rua Leoncio de Paula 587", endereco: "Rua Leoncio de Paula, 587", obs: "Restrição: Samuel, Wilson, Hilton | 02 sucos" },
+        { id: 7, local: "Rua Eucalipto", endereco: "Rua Eucalipto, 1014", obs: "Restrição: Daniel, Givaldo, Francisco, Jeferson, Raimundo" },
+        { id: 8, local: "Rua Leoncio de Paula 72", endereco: "Rua Leoncio de Paula, 72", obs: "Honorato, Darlon" },
+        { id: 9, local: "Hotel Pilar", endereco: "Rua João XXIII, 155, Ouro Branco MG", obs: "" }
+    ];
+    
+    entregas = FIXAS_PADRAO.map(f => ({
+        id: f.id,
+        local: f.local,
+        endereco: enderecosSalvos[f.id] || f.endereco,
+        qtd: 0,
+        status: "Pendente",
+        obs: f.obs,
+        refeicao: refeicaoAtual,
+        hora: null,
+        fixa: true
+    }));
+    
+    rotaIniciada = false;
+    rotaPausada = false;
+    modoOrdenacao = false;
+    salvarDados();
+    atualizarUI();
+}
+
+// Excluir entrega
+function excluirEntrega(id) {
+    const entrega = entregas.find(e => e.id === id);
+    if (!entrega) return;
+    
+    const msg = entrega.fixa 
+        ? `⚠️ Excluir entrega FIXA "${entrega.local}"?`
+        : `❌ Excluir "${entrega.local}"?`;
+    
+    if (confirm(msg)) {
+        entregas = entregas.filter(e => e.id !== id);
+        if (entrega.fixa) {
+            const enderecosFixas = JSON.parse(localStorage.getItem('enderecosFixas') || '{}');
+            delete enderecosFixas[id];
+            localStorage.setItem('enderecosFixas', JSON.stringify(enderecosFixas));
+        }
+        salvarDados();
+        atualizarUI();
+    }
+}
+
+// Salvar dados
+function salvarDados() {
+    localStorage.setItem('entregas', JSON.stringify(entregas));
+    localStorage.setItem('rotaIniciada', rotaIniciada);
+    localStorage.setItem('rotaPausada', rotaPausada);
+    
+    const enderecosFixas = {};
+    entregas.filter(e => e.fixa).forEach(f => {
+        enderecosFixas[f.id] = f.endereco;
+    });
+    localStorage.setItem('enderecosFixas', JSON.stringify(enderecosFixas));
+}
+
+// Carregar dados
+function carregarDados() {
+    const saved = localStorage.getItem('entregas');
+    const refeicaoAtual = getRefeicaoPorHorario();
+    
+    if (saved && JSON.parse(saved).length > 0) {
+        entregas = JSON.parse(saved);
+        
+        // Verificar se a refeição mudou desde a última vez
+        const qualquerEntrega = entregas[0];
+        if (qualquerEntrega && qualquerEntrega.refeicao !== refeicaoAtual) {
+            // Refeição mudou, atualizar todas as entregas
+            aplicarRefeicaoAutomatica();
+        }
+    } else {
+        resetarApp();
+    }
+    
+    rotaIniciada = localStorage.getItem('rotaIniciada') === 'true';
+    rotaPausada = localStorage.getItem('rotaPausada') === 'true';
+}
+
+// Ordenação
+function ativarModoOrdenacao() {
+    if (rotaIniciada && !rotaPausada) {
+        alert("⚠️ Pause a rota primeiro!");
+        return;
+    }
+    modoOrdenacao = !modoOrdenacao;
+    atualizarUI();
+    if (!modoOrdenacao) salvarDados();
+}
+
+function moverParaCima(index) {
+    if (index > 0) {
+        [entregas[index], entregas[index - 1]] = [entregas[index - 1], entregas[index]];
+        atualizarUI();
+        salvarDados();
+    }
+}
+
+function moverParaBaixo(index) {
+    if (index < entregas.length - 1) {
+        [entregas[index], entregas[index + 1]] = [entregas[index + 1], entregas[index]];
+        atualizarUI();
+        salvarDados();
+    }
+}
+
+// Funções principais
+function iniciarRota() {
+    if (rotaIniciada && !rotaPausada) {
+        alert("⚠️ Rota já iniciada!");
+        return;
+    }
+    
+    if (rotaPausada) {
+        if (confirm("▶️ Retomar rota?")) {
+            rotaPausada = false;
+            entregas.forEach(e => {
+                if (e.status === "Pendente" && e.qtd > 0) e.status = "Carregado";
+            });
+            atualizarUI();
+            salvarDados();
+        }
+        return;
+    }
+    
+    if (!entregas.some(e => e.qtd > 0)) {
+        alert("⚠️ Adicione quantidades primeiro!");
+        return;
+    }
+    
+    if (confirm("🚀 Iniciar rota?")) {
+        rotaIniciada = true;
+        rotaPausada = false;
+        entregas.forEach(e => {
+            if (e.status === "Pendente" && e.qtd > 0) e.status = "Carregado";
+        });
+        atualizarUI();
+        salvarDados();
+    }
+}
+
+function pausarRota() {
+    if (!rotaIniciada) {
+        alert("⚠️ Nenhuma rota ativa!");
+        return;
+    }
+    if (rotaPausada) {
+        alert("⚠️ Rota já pausada!");
+        return;
+    }
+    if (confirm("⏸️ Pausar rota?")) {
+        rotaPausada = true;
+        atualizarUI();
+        salvarDados();
+    }
+}
+
+function finalizarRota() {
+    if (!rotaIniciada) {
+        alert("⚠️ Nenhuma rota ativa!");
+        return;
+    }
+    
+    const faltando = entregas.reduce((s, e) => s + e.qtd, 0) - entregas.filter(e => e.status === "Entregue").reduce((s, e) => s + e.qtd, 0);
+    let msg = "🏁 Finalizar rota?\n\n";
+    if (faltando > 0) msg += `⚠️ Faltam ${faltando} marmitas.\n\n`;
+    msg += "Temporárias serão removidas.\nFixas serão zeradas.\n\nContinuar?";
+    
+    if (confirm(msg)) {
+        if (confirm("📄 Gerar relatório?")) {
+            gerarRelatorio();
+            setTimeout(() => { resetarApp(); alert("✅ Finalizado!"); }, 500);
+        } else {
+            resetarApp();
+            alert("✅ Finalizado!");
+        }
+    }
+}
+
+function entregar(id) {
+    const e = entregas.find(e => e.id === id);
+    if (e.qtd === 0) return alert("⚠️ Quantidade zero!");
+    if (e.status !== "Carregado") return alert("⚠️ Não está carregada!");
+    if (confirm(`✅ Entregar ${e.qtd} unidade(s) de ${getRefeicaoNome(e.refeicao)} para ${e.local}?`)) {
+        e.status = "Entregue";
+        e.hora = new Date().toLocaleString('pt-BR');
+        atualizarUI();
+        salvarDados();
+    }
+}
+
+function alterarQtd(id, val) {
+    const e = entregas.find(e => e.id === id);
+    if (e.status === "Entregue") return alert("⚠️ Já entregue!");
+    if (rotaIniciada && !rotaPausada) return alert("⚠️ Pause a rota!");
+    const qtd = parseInt(val);
+    if (isNaN(qtd) || qtd < 0) return;
+    e.qtd = qtd;
+    atualizarUI();
+    salvarDados();
+}
+
+function editarEndereco(id) {
+    const e = entregas.find(e => e.id === id);
+    if (e.status === "Entregue") return alert("⚠️ Já entregue!");
+    if (rotaIniciada && !rotaPausada) return alert("⚠️ Pause a rota!");
+    
+    document.getElementById(`endereco-texto-${id}`).style.display = 'none';
+    document.getElementById(`endereco-edit-${id}`).style.display = 'flex';
+    document.getElementById(`endereco-input-${id}`).value = e.endereco;
+    document.getElementById(`endereco-input-${id}`).focus();
+}
+
+function salvarEndereco(id) {
+    const input = document.getElementById(`endereco-input-${id}`);
+    const novo = input.value.trim();
+    if (!novo) return alert("⚠️ Endereço obrigatório!");
+    
+    entregas.find(e => e.id === id).endereco = novo;
+    document.getElementById(`endereco-texto-${id}`).style.display = 'flex';
+    document.getElementById(`endereco-edit-${id}`).style.display = 'none';
+    atualizarUI();
+    salvarDados();
+}
+
+function cancelarEditarEndereco(id) {
+    document.getElementById(`endereco-texto-${id}`).style.display = 'flex';
+    document.getElementById(`endereco-edit-${id}`).style.display = 'none';
+}
+
+function editarObservacao(id) {
+    const e = entregas.find(e => e.id === id);
+    if (e.status === "Entregue") return alert("⚠️ Já entregue!");
+    if (rotaIniciada && !rotaPausada) return alert("⚠️ Pause a rota!");
+    
+    document.getElementById(`obs-texto-${id}`).style.display = 'none';
+    document.getElementById(`obs-edit-${id}`).style.display = 'flex';
+    document.getElementById(`obs-input-${id}`).value = e.obs || '';
+    document.getElementById(`obs-input-${id}`).focus();
+}
+
+function salvarObservacao(id) {
+    const input = document.getElementById(`obs-input-${id}`);
+    entregas.find(e => e.id === id).obs = input.value.trim();
+    document.getElementById(`obs-texto-${id}`).style.display = 'flex';
+    document.getElementById(`obs-edit-${id}`).style.display = 'none';
+    atualizarUI();
+    salvarDados();
+}
+
+function cancelarEditarObservacao(id) {
+    document.getElementById(`obs-texto-${id}`).style.display = 'flex';
+    document.getElementById(`obs-edit-${id}`).style.display = 'none';
+}
+
+function abrirModal() {
+    if (rotaIniciada && !rotaPausada) return alert("⚠️ Pause a rota!");
+    document.getElementById('modal').style.display = 'flex';
+}
+
+function fecharModal() {
+    document.getElementById('modal').style.display = 'none';
+    document.getElementById('mLocal').value = '';
+    document.getElementById('mEndereco').value = '';
+    document.getElementById('mQtd').value = '';
+    document.getElementById('mObs').value = '';
+}
+
+function salvarNovaEntrega() {
+    const local = document.getElementById('mLocal').value.trim();
+    const endereco = document.getElementById('mEndereco').value.trim();
+    const qtd = parseInt(document.getElementById('mQtd').value);
+    const obs = document.getElementById('mObs').value.trim();
+    const fixar = document.getElementById('mFixar').value === 'true';
+    const refeicaoAtual = getRefeicaoPorHorario();
+    
+    if (!local || !endereco || isNaN(qtd)) {
+        return alert("⚠️ Preencha todos os campos!");
+    }
+    
+    entregas.push({
+        id: Date.now(),
+        local, endereco, qtd: qtd || 0,
+        status: rotaIniciada ? "Carregado" : "Pendente",
+        obs, refeicao: refeicaoAtual,
+        hora: null, fixa: fixar
+    });
+    
+    fecharModal();
+    atualizarUI();
+    salvarDados();
+    alert(fixar ? "⭐ Entrega fixa adicionada!" : "📋 Entrega temporária adicionada!");
+}
+
+function gerarRelatorio() {
+    const refeicaoAtual = getRefeicaoPorHorario();
+    const refeicaoNome = getRefeicaoNome(refeicaoAtual);
+    const refeicaoIcon = getRefeicaoIcon(refeicaoAtual);
+    
+    const refeicaoFiltro = prompt(
+        "📄 GERAR RELATÓRIO\n\n" +
+        `🕒 Horário atual: ${new Date().toLocaleTimeString()}\n` +
+        `🍽️ Refeição atual: ${refeicaoIcon} ${refeicaoNome}\n\n` +
+        "Digite o número da refeição que deseja filtrar:\n" +
+        "1 - Café da Manhã ☕ (05:00 - 09:59)\n" +
+        "2 - Almoço 🍽️ (10:00 - 15:59)\n" +
+        "3 - Jantar 🌙 (16:00 - 23:59)\n" +
+        "4 - Todas as refeições\n\n" +
+        "Ou clique CANCELAR para ver todas."
+    );
+    
+    let filtro = null;
+    if (refeicaoFiltro === "1") filtro = "cafe";
+    else if (refeicaoFiltro === "2") filtro = "almoco";
+    else if (refeicaoFiltro === "3") filtro = "jantar";
+    else if (refeicaoFiltro === "4") filtro = "todas";
+    
+    let entregasFiltradas = entregas;
+    let tituloFiltro = "TODAS AS REFEIÇÕES";
+    
+    if (filtro === "cafe") {
+        entregasFiltradas = entregas.filter(e => e.refeicao === "cafe");
+        tituloFiltro = "CAFÉ DA MANHÃ ☕ (05:00 - 09:59)";
+    } else if (filtro === "almoco") {
+        entregasFiltradas = entregas.filter(e => e.refeicao === "almoco");
+        tituloFiltro = "ALMOÇO 🍽️ (10:00 - 15:59)";
+    } else if (filtro === "jantar") {
+        entregasFiltradas = entregas.filter(e => e.refeicao === "jantar");
+        tituloFiltro = "JANTAR 🌙 (16:00 - 23:59)";
+    }
+    
+    if (entregasFiltradas.length === 0) {
+        alert(`⚠️ Nenhuma entrega encontrada para ${tituloFiltro}!`);
+        return;
+    }
+    
+    const total = entregasFiltradas.reduce((s, e) => s + e.qtd, 0);
+    const entregue = entregasFiltradas.filter(e => e.status === "Entregue").reduce((s, e) => s + e.qtd, 0);
+    
+    let html = `
+        <!DOCTYPE html>
+        <html>
+        <head><meta charset="UTF-8"><title>Relatório - ${tituloFiltro}</title>
+        <style>
+            body { font-family: Arial; padding: 30px; }
+            h1 { color: #2c3e50; }
+            .horario { text-align: center; color: #666; margin: 10px 0; }
+            .titulo-filtro { background: #2c3e50; color: white; padding: 10px; border-radius: 8px; margin: 15px 0; text-align: center; }
+            .stats { display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+            .stat { padding: 10px; background: #f5f5f5; border-radius: 8px; }
+            .entrega { border: 1px solid #ddd; padding: 12px; margin: 8px 0; border-radius: 8px; }
+            .status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+            .pendente { background: #f39c12; color: white; }
+            .carregado { background: #3498db; color: white; }
+            .entregue { background: #27ae60; color: white; }
+            .refeicao-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; margin-left: 8px; }
+            .cafe { background: #e67e22; color: white; }
+            .almoco { background: #2ecc71; color: white; }
+            .jantar { background: #3498db; color: white; }
+        </style>
+        </head>
+        <body>
+            <h1>📊 RELATÓRIO DE ENTREGAS</h1>
+            <div class="horario">🕒 Gerado em: ${new Date().toLocaleString('pt-BR')}</div>
+            <div class="titulo-filtro">📋 ${tituloFiltro}</div>
+            <div class="stats">
+                <div class="stat"><strong>Total</strong><br>${total}</div>
+                <div class="stat"><strong>Entregue</strong><br>${entregue}</div>
+                <div class="stat"><strong>Restante</strong><br>${total - entregue}</div>
+                <div class="stat"><strong>Entregas</strong><br>${entregasFiltradas.length}</div>
+            </div>
+            <hr>
+            <h2>📋 Detalhamento</h2>
+    `;
+    
+    entregasFiltradas.forEach(e => {
+        const refeicaoNomeEx = getRefeicaoNome(e.refeicao);
+        const refeicaoClass = e.refeicao;
+        html += `
+            <div class="entrega">
+                <h3>${e.local} ${e.fixa ? '⭐' : ''}</h3>
+                <p>${e.endereco}</p>
+                <p>Qtd: ${e.qtd} <span class="refeicao-badge ${refeicaoClass}">${refeicaoNomeEx}</span></p>
+                <p><span class="status ${e.status.toLowerCase()}">${e.status}</span></p>
+                ${e.obs ? `<p>📝 ${e.obs}</p>` : ''}
+                ${e.hora ? `<p>⏰ ${e.hora}</p>` : ''}
+            </div>
+        `;
+    });
+    
+    html += `</body></html>`;
+    const win = window.open();
+    win.document.write(html);
+    win.document.close();
+    win.print();
+}
+
+function atualizarStats() {
+    const total = entregas.reduce((s, e) => s + e.qtd, 0);
+    const entregue = entregas.filter(e => e.status === "Entregue").reduce((s, e) => s + e.qtd, 0);
+    const carregado = entregas.filter(e => e.status === "Carregado").reduce((s, e) => s + e.qtd, 0);
+    
+    document.getElementById('stats').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total</div></div>
+        <div class="stat-card"><div class="stat-value">${carregado}</div><div class="stat-label">Carregados</div></div>
+        <div class="stat-card"><div class="stat-value">${entregue}</div><div class="stat-label">Entregues</div></div>
+        <div class="stat-card"><div class="stat-value">${total - entregue}</div><div class="stat-label">Restantes</div></div>
+    `;
+}
+
+function atualizarLista() {
+    const listaDiv = document.getElementById('lista');
+    
+    if (entregas.length === 0) {
+        listaDiv.innerHTML = `<div class="empty-state"><h3>📦 Nenhuma entrega</h3><button onclick="resetarApp()">Carregar Padrão</button></div>`;
+        return;
+    }
+    
+    listaDiv.innerHTML = entregas.map((e, idx) => {
+        const editavel = (e.status !== "Entregue") && (!rotaIniciada || rotaPausada);
+        const refeicaoIcon = getRefeicaoIcon(e.refeicao);
+        const refeicaoNome = getRefeicaoNome(e.refeicao);
+        const refeicaoClass = getRefeicaoClass(e.refeicao);
+        
+        return `
+        <div class="entrega-card card-${e.status.toLowerCase()}">
+            ${rotaPausada && e.status !== "Entregue" ? '<div class="pause-badge">EDITÁVEL</div>' : ''}
+            
+            <div class="card-header">
+                <span class="status status-${e.status.toLowerCase()}">${e.status}</span>
+                <div style="display: flex; gap: 5px;">
+                    ${e.fixa ? '<span class="fixed-badge">⭐ FIXA</span>' : ''}
+                    <span class="refeicao-badge ${refeicaoClass}">${refeicaoIcon} ${refeicaoNome}</span>
+                </div>
+            </div>
+            
+            ${modoOrdenacao && editavel ? `
+                <div class="order-controls">
+                    <button class="order-btn" onclick="moverParaCima(${idx})" ${idx === 0 ? 'disabled' : ''}>↑ Mover</button>
+                    <button class="order-btn" onclick="moverParaBaixo(${idx})" ${idx === entregas.length - 1 ? 'disabled' : ''}>↓ Mover</button>
+                </div>
+            ` : ''}
+            
+            <div class="nome">📍 ${e.local}</div>
+            
+            <div id="endereco-${e.id}">
+                <div id="endereco-texto-${e.id}" class="endereco">
+                    <span class="endereco-texto">📌 ${e.endereco}</span>
+                    <div style="display: flex; gap: 5px;">
+                        ${editavel ? `<button class="edit-endereco-btn" onclick="editarEndereco(${e.id})">✏️</button>` : ''}
+                        <button class="delete-btn" onclick="excluirEntrega(${e.id})">🗑️</button>
+                    </div>
+                </div>
+                <div id="endereco-edit-${e.id}" class="endereco-edit">
+                    <input type="text" id="endereco-input-${e.id}" value="${e.endereco.replace(/'/g, "\\'")}">
+                    <button class="save-endereco" onclick="salvarEndereco(${e.id})">💾</button>
+                    <button class="cancel-endereco" onclick="cancelarEditarEndereco(${e.id})">❌</button>
+                </div>
+            </div>
+            
+            <div class="info-row">
+                <span class="qtd-label">🍱 Quantidade:</span>
+                <input type="number" class="qtd-input" value="${e.qtd}" ${!editavel ? 'disabled' : ''} onchange="alterarQtd(${e.id}, this.value)" min="0">
+            </div>
+            
+            <div id="obs-${e.id}">
+                <div id="obs-texto-${e.id}" class="obs">
+                    <span>📝 ${e.obs || "Sem observações"}</span>
+                    ${editavel ? `<button class="edit-obs-btn" onclick="editarObservacao(${e.id})">✏️</button>` : ''}
+                </div>
+                <div id="obs-edit-${e.id}" class="obs-edit">
+                    <input type="text" id="obs-input-${e.id}" value="${(e.obs || '').replace(/'/g, "\\'")}">
+                    <button class="save-endereco" onclick="salvarObservacao(${e.id})">💾</button>
+                    <button class="cancel-endereco" onclick="cancelarEditarObservacao(${e.id})">❌</button>
+                </div>
+            </div>
+            
+            ${e.hora ? `<div class="hora">⏰ ${e.hora}</div>` : ''}
+            
+            <button class="btn-entregar" onclick="entregar(${e.id})" ${e.status !== "Carregado" || e.qtd === 0 ? 'disabled' : ''}>✅ Entregar</button>
+        </div>
+    `}).join('');
+}
+
+function atualizarUI() {
+    atualizarHorarioInfo();
+    atualizarStats();
+    atualizarLista();
+}
+
+// Verificar mudança de horário a cada minuto
+setInterval(() => {
+    const refeicaoAntiga = entregas.length > 0 ? entregas[0].refeicao : null;
+    const refeicaoNova = getRefeicaoPorHorario();
+    
+    if (refeicaoAntiga !== refeicaoNova && entregas.length > 0) {
+        aplicarRefeicaoAutomatica();
+        atualizarHorarioInfo();
+    } else {
+        atualizarHorarioInfo();
+    }
+}, 60000); // Verificar a cada minuto
+
+window.onclick = e => { 
+    if (e.target === document.getElementById('modal')) fecharModal();
+}
+
+carregarDados();
+atualizarUI();
+</script>
+
+</body>
+</html>
